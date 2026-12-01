@@ -1,6 +1,6 @@
 """Extended scheduler job tests — job run lifecycle, _scan_route fallback chains."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -129,7 +129,7 @@ class TestScanRouteFallbackChain:
     @pytest.mark.asyncio
     async def test_scan_route_returns_early_if_recently_cached(self, mock_session):
         """If cache has recent data (< TTL), skip search."""
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         with (
             patch("app.scanner.is_flight_seen_recently", return_value=False),
             patch("app.scanner.calculate_median_price", return_value=500.0),

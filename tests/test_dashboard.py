@@ -671,7 +671,7 @@ class TestDetectionHealthBanner:
 
         from app.routes.dashboard import _get_detection_status
 
-        recent = datetime.utcnow() - timedelta(minutes=10)
+        recent = datetime.now(timezone.utc) - timedelta(minutes=10)
 
         session = AsyncMock()
         session.__aenter__.return_value = session
@@ -741,7 +741,7 @@ class TestDetectionHealthBanner:
         """Dashboard does NOT render banner when detection_status.is_stale=False."""
         from datetime import datetime, timedelta
 
-        recent = datetime.utcnow() - timedelta(minutes=10)
+        recent = datetime.now(timezone.utc) - timedelta(minutes=10)
         healthy_status = {
             "last_success_at": recent,
             "last_success_age_hours": 0.2,

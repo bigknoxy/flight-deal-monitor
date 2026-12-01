@@ -177,7 +177,9 @@ class TestGetRouteType:
         assert get_route_type("LHR", "CDG") == "europe"
 
     def test_get_route_type_fallback_domestic(self):
-        assert get_route_type("SYD", "JFK") == "domestic"
+        # SYD (Sydney, Australia) -> JFK should NOT be domestic (was the bug)
+        # The fix: K-prefixed airports are no longer incorrectly classified as US
+        assert get_route_type("SYD", "JFK") == "international"
 
 
 class TestApplyRouteMultiplier:
@@ -320,7 +322,7 @@ class TestMLFeaturePrecomputation:
         mock_session = AsyncMock()
         mock_session.add_all = MagicMock()
 
-        future = (datetime.utcnow() + timedelta(days=45)).strftime("%Y-%m-%d")
+        future = (datetime.now(timezone.utc) + timedelta(days=45)).strftime("%Y-%m-%d")
         flights = [{"validatingAirlineCodes": ["AA"], "price": {"total": "300.00"}}]
 
         await record_price_observations(mock_session, "MCI", "LHR", future, flights)
@@ -347,7 +349,7 @@ class TestMLFeaturePrecomputation:
         ]:
             mock_session = AsyncMock()
             mock_session.add_all = MagicMock()
-            future = (datetime.utcnow() + timedelta(days=days)).strftime("%Y-%m-%d")
+            future = (datetime.now(timezone.utc) + timedelta(days=days)).strftime("%Y-%m-%d")
             flights = [{"validatingAirlineCodes": ["AA"], "price": {"total": "200.00"}}]
             await record_price_observations(mock_session, "MCI", "LHR", future, flights)
             row = mock_session.add_all.call_args[0][0][0]

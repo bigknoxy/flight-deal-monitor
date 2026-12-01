@@ -1,6 +1,6 @@
 """Test deduplication utilities."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -72,8 +72,8 @@ async def test_is_flight_seen_recently_true():
             price_drop_percent=40.0,
             deal_type="flash_sale",
             booking_url="https://example.com",
-            seen_at=datetime.utcnow(),
-            expired_at=datetime.utcnow() + timedelta(hours=12),
+            seen_at=datetime.now(timezone.utc),
+            expired_at=datetime.now(timezone.utc) + timedelta(hours=12),
         )
 
         mock_deal_result = MagicMock()
@@ -129,8 +129,8 @@ async def test_is_flight_seen_recently_retries_on_failed_alert():
             price_drop_percent=40.0,
             deal_type="flash_sale",
             booking_url="https://example.com",
-            seen_at=datetime.utcnow(),
-            expired_at=datetime.utcnow() + timedelta(hours=12),
+            seen_at=datetime.now(timezone.utc),
+            expired_at=datetime.now(timezone.utc) + timedelta(hours=12),
         )
 
         mock_deal_result = MagicMock()
@@ -168,8 +168,8 @@ async def test_is_flight_seen_recently_retries_on_rate_limited_alert():
             price_drop_percent=40.0,
             deal_type="flash_sale",
             booking_url="https://example.com",
-            seen_at=datetime.utcnow(),
-            expired_at=datetime.utcnow() + timedelta(hours=12),
+            seen_at=datetime.now(timezone.utc),
+            expired_at=datetime.now(timezone.utc) + timedelta(hours=12),
         )
 
         mock_deal_result = MagicMock()
@@ -207,8 +207,8 @@ async def test_is_flight_seen_recently_no_alert_history_retries():
             price_drop_percent=40.0,
             deal_type="flash_sale",
             booking_url="https://example.com",
-            seen_at=datetime.utcnow(),
-            expired_at=datetime.utcnow() + timedelta(hours=12),
+            seen_at=datetime.now(timezone.utc),
+            expired_at=datetime.now(timezone.utc) + timedelta(hours=12),
         )
 
         mock_deal_result = MagicMock()
@@ -243,7 +243,7 @@ async def test_cleanup_expired_deals():
             price_drop_percent=40.0,
             deal_type="flash_sale",
             booking_url="https://example.com",
-            expired_at=datetime.utcnow() - timedelta(hours=1),
+            expired_at=datetime.now(timezone.utc) - timedelta(hours=1),
         )
 
         mock_scalars_result = MagicMock()
@@ -280,7 +280,7 @@ async def test_cleanup_expired_deals_rollback_on_error():
             price_drop_percent=40.0,
             deal_type="flash_sale",
             booking_url="https://example.com",
-            expired_at=datetime.utcnow() - timedelta(hours=1),
+            expired_at=datetime.now(timezone.utc) - timedelta(hours=1),
         )
 
         mock_scalars_result = MagicMock()

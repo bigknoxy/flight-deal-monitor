@@ -2,7 +2,7 @@
 
 import hashlib
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -60,7 +60,7 @@ async def calculate_median_price(
     window — i.e. the route is in cold-start and has no real baseline yet, so
     callers should NOT treat the current batch as deals.
     """
-    cutoff = datetime.utcnow() - timedelta(days=days_back)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days_back)
 
     query = (
         select(PriceObservation.price_usd)
@@ -133,7 +133,7 @@ async def record_price_observations(
         )
 
         if dep_dt is not None:
-            now = datetime.utcnow()
+            now = datetime.now(timezone.utc)
             days_until = (dep_dt - now).days
             obs.days_until_departure = days_until
             obs.departure_month = dep_dt.month
@@ -161,8 +161,8 @@ def get_route_type(origin: str, destination: str) -> str:
     asia_airports = {"NRT", "HND", "ICN", "PVG", "PEK", "HKG", "SIN", "BKK"}
     latam_airports = {"SJO", "PLS", "CUN", "MEX", "BOG", "LIM", "SCL", "GRU", "GIG", "EZE"}
 
-    origin_us = origin.startswith("K") or origin in us_airports
-    dest_us = destination.startswith("K") or destination in us_airports
+    origin_us = origin in us_airports
+    dest_us = destination in us_airports
     origin_eu = origin in eu_airports
     dest_eu = destination in eu_airports
 
@@ -183,7 +183,16 @@ def get_route_type(origin: str, destination: str) -> str:
             return "transpacific"
         if origin in latam_airports:
             return "latin_america"
-    return "domestic"
+        # Non-US origin to US destination: classify based on origin region
+        if origin in eu_airports:
+            return "transatlantic"
+        # Default to international for unknown origin-destination combos
+        return "international"
+    if origin in eu_airports and dest_eu:
+        return "europe"
+    # For origin/destination outside known sets, classify by region based on patterns
+    # Default to international rather than silently domestic
+    return "international"
 
 
 def apply_route_multiplier(median_price: float, origin: str, destination: str) -> float:
@@ -314,7 +323,7 @@ async def get_price_history(
     days: int = 90,
 ) -> dict:
     """Get price history for a route over the last N days."""
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
 
     query = (
         select(
