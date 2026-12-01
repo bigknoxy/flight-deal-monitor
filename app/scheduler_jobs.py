@@ -148,7 +148,7 @@ async def run_regular_sweep() -> None:
                 for destination in config.app.destinations:
                     for day_offset in range(0, config.app.look_ahead_days, 7):
                         departure_date = (
-                            datetime.utcnow() + timedelta(days=day_offset)
+                            datetime.now(timezone.utc) + timedelta(days=day_offset)
                         ).strftime("%Y-%m-%d")
                         tasks.append(
                             asyncio.create_task(
@@ -187,7 +187,7 @@ async def run_mistake_sweep() -> None:
                 for destination in config.app.destinations:
                     for day_offset in range(0, 30):
                         departure_date = (
-                            datetime.utcnow() + timedelta(days=day_offset)
+                            datetime.now(timezone.utc) + timedelta(days=day_offset)
                         ).strftime("%Y-%m-%d")
                         tasks.append(
                             asyncio.create_task(

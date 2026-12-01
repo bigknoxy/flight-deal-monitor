@@ -61,7 +61,7 @@ async def _get_deals(
             func.min(FlightDeal.deal_type).label("deal_type"),
             func.min(FlightDeal.flight_numbers).label("flight_numbers"),
             func.count().label("option_count"),
-        ).where(FlightDeal.expired_at > datetime.utcnow())
+        ).where(FlightDeal.expired_at > datetime.now(timezone.utc))
 
         if deal_type:
             query = query.where(FlightDeal.deal_type == deal_type)
@@ -232,12 +232,12 @@ async def _get_detection_status() -> dict:
     if last_success:
         last_success_at = last_success.completed_at or last_success.started_at
         last_success_age_hours = round(
-            (datetime.utcnow() - last_success_at).total_seconds() / 3600.0, 1
+            (datetime.now(timezone.utc) - last_success_at).total_seconds() / 3600.0, 1
         )
 
     home_airports = config.app.home_airports
     destinations = config.app.destinations
-    stale_since = datetime.utcnow() - timedelta(days=stale_route_days)
+    stale_since = datetime.now(timezone.utc) - timedelta(days=stale_route_days)
 
     routes_with_zero_deals: list[str] = []
     async with AsyncSessionLocal() as session:

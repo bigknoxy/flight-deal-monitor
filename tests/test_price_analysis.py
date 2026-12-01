@@ -5,6 +5,7 @@ from app.utils import (
     calculate_price_drop,
     detect_deal,
     generate_route_id,
+    get_route_type,
 )
 
 
@@ -63,3 +64,18 @@ def test_generate_route_id():
     assert route_id_1 == route_id_2
     assert route_id_1 != route_id_3
     assert len(route_id_1) == 16
+
+
+def test_route_type_non_us_eu_airports():
+    """Test that route type doesn't silently default to domestic for non-US/EU airports."""
+    # SYD (Sydney, Australia) -> JFK (US) should NOT be domestic (was the bug)
+    result = get_route_type("SYD", "JFK")
+    assert result != "domestic", f"SYD->JFK should not be domestic, got {result}"
+
+    # CPT (Cape Town, South Africa) -> JFK (US) should not be domestic (was the bug)
+    result = get_route_type("CPT", "JFK")
+    assert result != "domestic", f"CPT->JFK should not be domestic, got {result}"
+
+    # Test round-trip non-US/EU
+    result = get_route_type("SYD", "CPT")
+    assert result != "domestic", f"SYD->CPT should not be domestic, got {result}"

@@ -32,7 +32,7 @@ async def reconcile_stale_job_runs() -> int:
 
     Returns the number of rows reconciled.
     """
-    cutoff = datetime.utcnow() - timedelta(seconds=RECONCILE_MAX_AGE_SECONDS)
+    cutoff = datetime.now(timezone.utc) - timedelta(seconds=RECONCILE_MAX_AGE_SECONDS)
     async with AsyncSessionLocal() as session:
         result = await session.execute(
             select(JobRun)
@@ -43,7 +43,7 @@ async def reconcile_stale_job_runs() -> int:
         if not stale:
             return 0
 
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         for job in stale:
             job.status = "interrupted"
             job.completed_at = now
@@ -71,7 +71,7 @@ async def _complete_job_run(
     alerts_sent: int,
 ) -> None:
     """Complete a job run record."""
-    job_run.completed_at = datetime.utcnow()
+    job_run.completed_at = datetime.now(timezone.utc)
     job_run.duration_seconds = (
         job_run.completed_at - job_run.started_at
     ).total_seconds()
@@ -89,7 +89,7 @@ async def _complete_job_run(
 
 async def _fail_job_run(job_run: JobRun, error_message: str) -> None:
     """Fail a job run record."""
-    job_run.completed_at = datetime.utcnow()
+    job_run.completed_at = datetime.now(timezone.utc)
     job_run.duration_seconds = (
         job_run.completed_at - job_run.started_at
     ).total_seconds()
