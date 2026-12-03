@@ -181,6 +181,8 @@ def get_route_type(origin: str, destination: str) -> str:
         return "latin_america"
     if origin_eu and dest_eu:
         return "europe"
+    if origin in asia_airports and destination in asia_airports:
+        return "transpacific"
     if destination.startswith("K") or destination in us_airports:
         if origin in eu_airports:
             return "transatlantic"
