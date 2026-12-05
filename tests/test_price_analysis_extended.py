@@ -177,7 +177,9 @@ class TestGetRouteType:
         assert get_route_type("LHR", "CDG") == "europe"
 
     def test_get_route_type_fallback_domestic(self):
-        assert get_route_type("SYD", "JFK") == "domestic"
+        # Per issue #29: SYD->JFK should NOT be domestic (unknown airports should default to international)
+        assert get_route_type("SYD", "JFK") != "domestic"
+        assert get_route_type("SYD", "JFK") == "international"
 
 
 class TestApplyRouteMultiplier:
