@@ -183,7 +183,7 @@ def get_route_type(origin: str, destination: str) -> str:
             return "transpacific"
         if origin in latam_airports:
             return "latin_america"
-    return "domestic"
+    return "international"
 
 
 def apply_route_multiplier(median_price: float, origin: str, destination: str) -> float:
