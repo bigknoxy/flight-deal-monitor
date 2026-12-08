@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from pydantic import NaiveDatetime
 from sqlmodel import Field, SQLModel
 
 
@@ -82,7 +83,7 @@ class PriceObservation(SQLModel, table=True):
     departure_date: str = Field(index=True, description="Departure date (YYYY-MM-DD)")
     airline: str = Field(default="", description="Airline name")
     price_usd: float = Field(description="Scraped price in USD")
-    observed_at: datetime = Field(
+    observed_at: NaiveDatetime = Field(
         default_factory=datetime.utcnow, index=True, description="When scraped"
     )
     trip_type: str = Field(
