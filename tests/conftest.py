@@ -12,6 +12,16 @@ def _unlimited_alert_budget(monkeypatch):
     monkeypatch.setattr(ad, "acquire_alert_slot", lambda: True)
 
 
+@pytest.fixture(autouse=True)
+def _reset_auth_rate_limiter():
+    """Per-IP auth counters are process-global; isolate them per test."""
+    from app.utils import auth_rate_limiter
+
+    auth_rate_limiter.reset_all()
+    yield
+    auth_rate_limiter.reset_all()
+
+
 @pytest.fixture
 def make_deal():
     def _make_deal(**kwargs):
